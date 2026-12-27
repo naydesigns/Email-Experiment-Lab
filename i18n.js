@@ -1,7 +1,7 @@
 // Draft translations of the stock wording, keyed by the English text. Not reviewed by a translator.
 const LANGS=[{k:'en',n:'English'},{k:'de',n:'German'},{k:'fr',n:'French'},{k:'ja',n:'Japanese'}];
 const I18N={
-'Your Oakhollow order #48213 is confirmed':['Ihre Oakhollow Bestellung #48213 ist bestätigt','Votre commande Oakhollow #48213 est confirmée','Oakhollowのご注文 #48213 が確定しました'],
+'Your Andel order #48213 is confirmed':['Ihre Andel Bestellung #48213 ist bestätigt','Votre commande Andel #48213 est confirmée','Andelのご注文 #48213 が確定しました'],
 'Two items, $1,619.00. Thank you for your order.':['Zwei Artikel, $1,619.00. Danke für Ihre Bestellung.','Deux articles, $1,619.00. Merci pour votre commande.','2点、$1,619.00。ご注文ありがとうございます。'],
 'Here is your delivery plan and what happens next.':['Ihr Lieferplan und die nächsten Schritte.','Votre livraison prévue et la suite des étapes.','お届け予定と今後の流れをご案内します。'],
 'Thanks, Dana. Your order is confirmed.':['Danke, Dana. Ihre Bestellung ist bestätigt.','Merci, Dana. Votre commande est confirmée.','Dana様、ご注文が確定しました。'],
@@ -27,7 +27,7 @@ const I18N={
 'Same linen, same walnut. Add them now and they arrive on the same truck.':['Gleiches Leinen, gleicher Nussbaum. Jetzt hinzufügen, und alles kommt mit derselben Lieferung.','Même lin, même noyer. Ajoutez-les maintenant, ils arriveront avec la même livraison.','同じリネン、同じウォールナット。今追加すると、同じ便でお届けします。'],
 'See the pieces':['Stücke ansehen','Voir les articles','アイテムを見る'],
 '$100 off your next order':['$100 Rabatt auf Ihre nächste Bestellung','$100 de remise sur votre prochaine commande','次回のご注文が$100割引'],
-'Use code OAK100 on orders over $500 in the next 60 days.':['Mit dem Code OAK100 bei Bestellungen über $500 in den nächsten 60 Tagen.','Avec le code OAK100, dès $500 d’achat, pendant les 60 prochains jours.','60日以内に$500を超えるご注文でコードOAK100をご利用ください。'],
+'Use code ANDEL100 on orders over $500 in the next 60 days.':['Mit dem Code ANDEL100 bei Bestellungen über $500 in den nächsten 60 Tagen.','Avec le code ANDEL100, dès $500 d’achat, pendant les 60 prochains jours.','60日以内に$500を超えるご注文でコードANDEL100をご利用ください。'],
 'Use my $100':['$100 einlösen','Utiliser mes $100','$100割引を使う'],
 'Give $50, get $50':['$50 schenken, $50 erhalten','Offrez $50, recevez $50','お友達に$50、あなたにも$50'],
 'Send a friend $50 off their first order. You get the same when they buy.':['Schenken Sie Freunden $50 Rabatt auf die erste Bestellung. Nach deren Kauf erhalten Sie dasselbe.','Offrez $50 de remise sur une première commande. Vous recevrez autant après l’achat.','お友達の初回注文が$50割引に。ご購入後、あなたにも同額を差し上げます。'],

@@ -10,14 +10,14 @@ const BK={details:{n:'Order details',w:3},
  help:{n:'Help',w:1,head:'Questions about your order?',body:'Reply to this email and a person will answer.'},
  app:{n:'App download',g:'app',w:1.6,head:'Follow your delivery in the app',body:'See where your sofa is, change the delivery day and keep your receipt in one place.',cta:'Get the app'},
  cross:{n:'Goes well with',g:'buy',w:2,head:'Goes well with your sofa',body:'Same linen, same walnut. Add them now and they arrive on the same truck.',cta:'See the pieces'},
- offer:{n:'Next-order offer',g:'buy',w:1.2,head:'$100 off your next order',body:'Use code OAK100 on orders over $500 in the next 60 days.',cta:'Use my $100'},
+ offer:{n:'Next-order offer',g:'buy',w:1.2,head:'$100 off your next order',body:'Use code ANDEL100 on orders over $500 in the next 60 days.',cta:'Use my $100'},
  refer:{n:'Refer a friend',g:'refer',w:1.2,head:'Give $50, get $50',body:'Send a friend $50 off their first order. You get the same when they buy.',cta:'Send the gift'}};
 const PROMO=Object.fromEntries(Object.entries(BK).filter(([,b])=>b.g)),COPY=Object.fromEntries(Object.entries(BK).filter(([,b])=>b.head)),NEED=['details','help'];
 const COL=['var(--s0)','var(--s1)','var(--s2)','var(--s3)'],L='ABCD';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const copy=o=>JSON.parse(JSON.stringify(o)),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const P=(k,o)=>COPY[k]?{k,head:BK[k].head,body:BK[k].body,...(BK[k].g?{cta:BK[k].cta,style:'button'}:{}),...o}:{k};
-const SUBJ='Your Oakhollow order #48213 is confirmed',PRE='Two items, $1,619.00. Thank you for your order.',PRE2='Here is your delivery plan and what happens next.';
+const SUBJ='Your Andel order #48213 is confirmed',PRE='Two items, $1,619.00. Thank you for your order.',PRE2='Here is your delivery plan and what happens next.';
 const V=(id,name,ks,o)=>({id,name,subject:SUBJ,pre:PRE,blocks:ks.map(k=>P(k)),fig:'',...o});
 // what the lab opens with: today's email, one proposed design that changes a single thing, and the context from the kickoff
 const START=()=>({name:'Order confirmation, app and delivery',type:'confirm',goal:'app',cites:[],hyp:'If the email answers the delivery question first and offers the app beside it, more customers will install the app, because they want to follow a large delivery.',
@@ -25,8 +25,8 @@ const START=()=>({name:'Order confirmation, app and delivery',type:'confirm',goa
 
 /* ---------- carried over from the kickoff (invented people and meeting) ---------- */
 const MEET={t:'Order confirmation kickoff',when:'Today, 10:00 to 10:45'};
-const TEAM={priya:{n:'Priya Nair',r:'Legal',d:'Consent and pay-later terms',c:'#8c1d18'},marcus:{n:'Marcus Bell',r:'Engineering',d:'Template limits',c:'#04409f'},lena:{n:'Lena Ortiz',r:'Data analytics',d:'Test design',c:'#00522c'},
- tom:{n:'Tom Adeyemi',r:'Content design',d:'Copy and translations',c:'#753403'},grace:{n:'Grace Kim',r:'Product',d:'Goal and final approval',c:'#4f378b'}};
+const TEAM={priya:{n:'Priya Nair',r:'Legal',d:'Consent and pay-later terms'},marcus:{n:'Marcus Bell',r:'Engineering',d:'Template limits'},lena:{n:'Lena Ortiz',r:'Data analytics',d:'Test design'},
+ tom:{n:'Tom Adeyemi',r:'Content design',d:'Copy and translations'},grace:{n:'Grace Kim',r:'Product',d:'Goal and final approval'}};
 const TOP3=[['Answer the big-purchase questions','Delivery date, payment, returns. Today’s email has none.'],
  ['Tie the app to the delivery','Tracking is why people install. Make it the only ask.'],
  ['Keep the order first','Promotion goes below it, a third of the email at most.']];
@@ -45,9 +45,9 @@ function changes(v){const a=S.variants[0],out=[];if(v===a)return out;
  return out}
 const share=v=>{const w=b=>BK[b.k].w*(b.style=='link'?.6:1),pr=promos(v);return pr.reduce((s,b)=>s+w(b),0)/(1.2+v.blocks.reduce((s,b)=>s+w(b),0))};
 // colours the email uses, text on ground, so contrast is measured and not assumed
-const MAILC={ink:'#23261f',dim:'#565a51',brand:'#1f4438',paper:'#ffffff',tint:'#f3f1ea'};
+const MAILC={ink:'#1c1714',dim:'#57473a',brand:'#b5472b',paper:'#ffffff',tint:'#f7efe3',head:'#1c1714',cream:'#f6f1e7'};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
-const lowest=()=>Math.min(ratio(MAILC.ink,MAILC.tint),ratio(MAILC.dim,MAILC.paper),ratio(MAILC.paper,MAILC.brand),ratio(MAILC.brand,MAILC.tint));
+const lowest=()=>Math.min(ratio(MAILC.ink,MAILC.tint),ratio(MAILC.dim,MAILC.paper),ratio(MAILC.paper,MAILC.brand),ratio(MAILC.brand,MAILC.tint),ratio(MAILC.cream,MAILC.head));
 const vague=s=>/^(click|tap|press)?\s*(here|more|learn more|read more|see more|go|link)[.!]?$/i.test(s.trim());
 /* o: who can settle it. g: the group it is listed under. */
 function checks(v){const d=at(v,'details'),pr=promos(v),sh=share(v),ch=changes(v),g=[...new Set(pr.map(b=>BK[b.k].g))],has=k=>at(v,k)>=0,out=[],add=(g,o,ok,y,n,why)=>out.push({g,o,ok:!!ok,t:ok?y:n,why});
@@ -73,7 +73,9 @@ function checks(v){const d=at(v,'details'),pr=promos(v),sh=share(v),ch=changes(v
 const textsOf=v=>[...new Set([v.subject,v.pre,...v.blocks.flatMap(b=>[b.head,b.body,b.cta])].filter(x=>x&&x.trim()))];
 
 /* ---------- state ---------- */
-const str=(x,d,n=400)=>typeof x==='string'?x.slice(0,n):d;
+// drafts saved before the Andel rebrand carry the old sample brand
+const rebrand=s=>s.replace(/Oakhollow/g,'Andel').replace(/OAK100/g,'ANDEL100');
+const str=(x,d,n=400)=>typeof x==='string'?rebrand(x).slice(0,n):d;
 const uid=()=>Math.random().toString(36).slice(2,10);
 function cleanV(v,i){const seen={},b=[];
  for(const x of Array.isArray(v?.blocks)?v.blocks:[]){const k=x?.k;if(typeof k!='string'||seen[k]||!Object.hasOwn(BK,k))continue;seen[k]=1;
