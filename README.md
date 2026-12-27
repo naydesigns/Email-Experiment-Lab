@@ -5,7 +5,7 @@ Background: Customers open transactional emails, such as purchase confirmations 
 
 Why transactional emails matter more in $200+ categories: High-ticket purchases carry higher buyer anxiety and longer fulfillment timelines—making detailed order confirmations, shipping/freight tracking, financing receipts (such as Buy Now, Pay Later schedules), and warranty or return instructions critical for preventing chargebacks and support tickets.
 
-Problem: The work before a test is slow. Our working view, to confirm in discovery, is that designers lose time in four places:
+Problem: The work before a test is slow. Our working view, to confirm in discovery, is that designers lose time in three places:
 1.  Evidence is scattered. Research and past test results sit apart from the design file, so teams repeat ideas that already failed.
 2.  Copy and design travel separately. Designers now build prototypes in a code editor with an AI agent, often on local before published for reviews. That is fast, but content designers cannot edit copy in a local prototype, so they comment on screenshots and someone else retypes the change.
 3.  Checks happen late. Subject cut-offs, layout quirks in Gmail, Apple Mail and Outlook on desktop and phone, copy that breaks in other languages, and areas that need legal, privacy or insights review surface after build.
