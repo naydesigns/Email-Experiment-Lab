@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@500&display=swap">
 <link rel="stylesheet" href="app.css">
 <link rel="icon" href="andel-logo/olive/andel-icon-small.svg" type="image/svg+xml">
 <!-- deferred: they download together and still run in this order -->
@@ -14,12 +14,10 @@
 <script defer src="sync.js"></script>
 <script defer src="app.js"></script>
 </head><body>
-<!-- Names to use in prompts. Screens: teams-chat, app-shell. In the app shell: top-bar, canvas (menu-row and email-area), side-panel, side-menu, project-context (the modal that Project in the side menu opens). -->
+<!-- Names to use in prompts. Screens: teams-chat, app-shell. In the app shell: canvas (menu-row and email-area; menu-row has title-row, with lab-title, undo-redo and test-metric, and group-menu under it), side-panel, side-menu (andel-logo at the top, user-avatar at the foot), project-context (the modal that Project in the side menu opens). -->
 <div id="teams-chat"></div>
 <div id="app-shell" hidden>
- <header id="top-bar"><a class="icon-button" href="#chat" aria-label="Back to the meeting chat" id="back-to-chat"></a><span id="andel-logo"></span>
-  <div class="app-title"><h1>Email experiment lab</h1><small id="save-status" class="screen-reader-only" role="status">Connecting…</small></div>
-  <div class="top-bar-actions"><div id="people-here" role="group" aria-label="People here"></div></div></header>
+ <small id="save-status" class="screen-reader-only" role="status">Connecting…</small>
  <div id="workspace">
   <main id="canvas" aria-label="Canvas"><div id="menu-area"></div><h2 class="screen-reader-only">Email versions</h2><div id="email-area"></div></main>
   <aside id="side-panel" aria-label="Panel"></aside><nav id="side-menu" aria-label="Panels"></nav>

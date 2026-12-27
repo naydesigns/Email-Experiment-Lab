@@ -65,7 +65,7 @@ const myFace=()=>CX.me?.id?face(CX.me.id,' (you)'):'<span class="person-picture"
 let mySpot='';
 function here(){if(!CX.room)return;const a=document.activeElement?.dataset?.p||'',m=a[0]=='@'?a.slice(1).split('/'):[],v=S.variants[ui.sel]?.id||'',f=m[0]==v?m[1]:'',s=v+','+f;if(s==mySpot)return;mySpot=s;CX.room.presence({v,f}).catch(()=>{})}
 function paintPeers(){const all=PEERS.filter(p=>p.by),seen={};
- $('people-here').innerHTML=all.filter(p=>!p.isMe&&p.by!=CX.me?.id&&!seen[p.by]&&(seen[p.by]=1)).slice(0,5).map(p=>face(p.by)).join('');
+ if($('people-here'))$('people-here').innerHTML=all.filter(p=>!p.isMe&&p.by!=CX.me?.id&&!seen[p.by]&&(seen[p.by]=1)).slice(0,5).map(p=>face(p.by)).join('');
  document.querySelectorAll('[data-on]').forEach(e=>{const[v,k]=e.dataset.on.split('/');e.innerHTML=all.filter(p=>!p.isMe&&p.presence?.v==v&&(!k||p.presence.f==k)).slice(0,3).map(p=>face(p.by,k?' is editing this':' is here')).join('')})}
 
 /* Figma, through the viewer's own connector */

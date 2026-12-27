@@ -7,6 +7,20 @@ const ico=n=>`<svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><pat
 const person=(k,s='')=>`<span class="avatar p-${k} ${s}" aria-hidden="true">${TEAM[k].n.split(' ').map(x=>x[0]).join('')}</span>`;
 const CL='<span class="avatar claude-avatar" aria-hidden="true">C</span>';
 
+/* ---------- Material 3 Expressive: motion and shape ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),SPRING={default:{duration:500,easing:'cubic-bezier(.38,1.21,.22,1)'},slow:{duration:650,easing:'cubic-bezier(.39,1.29,.35,.98)'},effects:{duration:200,easing:'cubic-bezier(.34,.8,.34,1)'}};
+const move=(el,frames,o)=>{if(el&&!calm.matches)el.animate(frames,o)};
+const enter=(el,from,s)=>{move(el,[{transform:from},{transform:'none'}],s);move(el,[{opacity:0},{opacity:1}],SPRING.effects)};
+/* the filled marker travels from the last choice to the new one, and never changes shape */
+function slide(from,to){if(!from||!to||from==to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),o=SPRING.default;if(!a.width||!b.width)return;
+ move(to,[{opacity:1,transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,width:a.width+'px'},{opacity:1,transform:'none',width:b.width+'px'}],{...o,pseudoElement:'::before'});
+ move(to,[{backgroundColor:'transparent'},{backgroundColor:'transparent'}],o);move(to,[{color:getComputedStyle(from).color},{color:getComputedStyle(to).color}],SPRING.effects)}
+/* Material's own shapes as clip paths; z makes one fill its box */
+const shape=(k,z=1)=>`polygon(${SHAPES[k].map((d,i)=>{const t=i*Math.PI/60,r=d*z/10;return`${(50+r*Math.cos(t)).toFixed(1)}% ${(50+r*Math.sin(t)).toFixed(1)}%`})})`;
+document.documentElement.style.setProperty('--cookie',shape('cookie9',1.16));
+const MORPH=Object.keys(SHAPES).map(k=>shape(k));
+function morph(el){move(el,[...MORPH,MORPH[0]].map(clipPath=>({clipPath,easing:'cubic-bezier(.38,1.21,.22,1)'})),{duration:4550,iterations:Infinity});move(el,[{rotate:'0deg'},{rotate:'360deg'}],{duration:4680,iterations:Infinity})}
+
 /* ---------- screen 1: the meeting chat ---------- */
 function vChat(){const msg=(k,t,x)=>`<div class="message">${person(k)}<div><div class="message-author"><b>${TEAM[k].n}</b>${t}</div><p>${x}</p></div></div>`,row=(n,x,t,on)=>`<div class="chat-list-row${on?' on':''}"><span class="avatar ${n==TEAM.grace.n?'p-grace':''}" aria-hidden="true">${n.split(' ').slice(0,2).map(w=>w[0].toUpperCase()).join('')}</span><div><b>${n}</b><span>${x}</span></div><small>${t}</small></div>`;
  $('teams-chat').innerHTML=`<div class="teams-app-bar" aria-hidden="true">${[['notifications','Activity'],['chat','Chat'],['groups','Teams'],['calendar_month','Calendar']].map(([i,n])=>`<span class="${n=='Chat'?'on':''}">${ico(i)}${n}</span>`).join('')}</div>
@@ -44,14 +58,14 @@ function mail(v,o){const T=TYPES[S.type],on=o.on,ed=(k,f,l)=>on?`contenteditable
 function client(v,o){const c=o.c,ph=o.w=='m',sj=v.subject.trim()?tx(v.subject):'(no subject)',av=`<span class="sender-picture">${LOGOICON}</span>`,time='<span class="email-time">10:52 AM</span>';
  const row=c=='gmail'&&!ph?`<div class="inbox-line" style="grid-template-columns:110px minmax(0,1fr) auto"><b>Andel</b><span><b style="display:inline">${sj}</b> <span class="preview-text" style="display:inline">- ${tx(v.pre)}</span></span>${time}</div>`
   :`<div class="inbox-line">${c=='apple'?'<i style="width:10px;height:10px;border-radius:50%;background:#08f"></i>':av}<div><b>Andel</b><span>${sj}</span><span class="preview-text">${tx(v.pre)}</span></div>${time}</div>`;
- return`<div class="mail-app mail-app-${c}${ph?' phone-frame':''}"><div class="inbox-label">In the inbox</div><div class="inbox-row">${row}</div><div class="opened-email"><h3>${sj}</h3><div class="sender-row">${av}<div>Andel<small>${c=='gmail'?'to me':'To: Dana Reyes'}</small></div><span class="inbox-line">${time}</span></div></div>${mail(v,o)}</div>`}
+ return`<div class="mail-app mail-app-${c}"><div class="inbox-preview"><div class="inbox-label">In the inbox</div><div class="inbox-row">${row}</div></div><div class="email-template${ph?' phone-frame':''}"><div class="opened-email"><h3>${sj}</h3><div class="sender-row">${av}<div>Andel<small>${c=='gmail'?'to me':'To: Dana Reyes'}</small></div><span class="inbox-line">${time}</span></div></div>${mail(v,o)}</div></div>`}
 
 /* ---------- lab views ---------- */
 const opt=(o,s)=>Object.entries(o).map(([k,x])=>`<option value="${k}"${k==s?' selected':''}>${esc(x.n)}</option>`).join('');
 const key=i=>`<i class="version-dot" style="background:${COL[i]}"></i>`,nm=i=>`${L[i]}. ${esc(S.variants[i].name)}`;
 const fld=(id,l,p,v,x='',on='')=>`<label class="field"><span>${l} ${on?`<i data-on="${on}"></i>`:''}</span><input id="${id}" data-p="${p}" value="${esc(v)}" ${x}></label>`;
 const sec=(h,b,x='')=>`<section class="panel-section"><div class="section-header"><h2>${h}</h2><span>${x}</span></div><div class="card">${b}</div></section>`;
-const seg=(k,o,l)=>`<div class="menu-group ${{app:'mail-app-switch',dev:'device-switch',show:'version-switch',lens:'view-as-switch'}[k]}" role="group" aria-labelledby="${k}-label"><span class="menu-label" id="${k}-label">${l}</span><div class="button-group">${o.map(([x,n])=>`<button id="${k}-${x}" data-a="ui" data-k="${k}" data-x="${x}" aria-pressed="${ui[k]==x}">${n}</button>`).join('')}</div></div>`;
+const seg=(k,o,l)=>`<div class="menu-group ${{app:'preview-switch',show:'version-switch'}[k]}" role="group" aria-labelledby="${k}-label"><span class="menu-label" id="${k}-label">${l}</span><div class="button-group">${o.map(([x,n])=>`<button id="${k}-${x}" data-a="ui" data-k="${k}" data-x="${x}" aria-pressed="${ui[k]==x}">${n}</button>`).join('')}</div></div>`;
 const openC=(v,k)=>COMMENTS.filter(c=>c.v==v.id&&!c.done&&(!k||c.k==k)).length,badge=(n,w='open comment')=>n?`<span class="badge" role="img" aria-label="${n} ${w}${n>1?'s':''}">${n}</span>`:'';
 const PARTS=v=>({'':{n:'Whole variant'},subject:{n:'Subject line'},pre:{n:'Preview text'},...Object.fromEntries(v.blocks.map(b=>[b.k,{n:BK[b.k].n}]))});
 const evi=ids=>(Array.isArray(ids)?ids:[]).map(i=>SAMPLES.find(x=>x.id===i)).filter(Boolean);
@@ -67,9 +81,9 @@ function vBrief(){const fits=relevant(cur()),sec=(h,b,x='')=>`<section class="${
  <div class="context-column">${sec('Key owners',Object.entries(TEAM).map(([k,t])=>`<div class="owner-row">${person(k)}<div><b>${t.n}</b><small>${t.r}. ${t.d}</small></div><button class="text-button" id="ask-owner-${k}" data-a="askp" data-x="${k}" aria-label="Ask ${t.n}">Ask</button></div>`).join(''))}
  ${sec('Industry analysis',`<p>Typical share of emails opened</p>${INDUSTRY.bars.map(([n,v],i)=>`<div class="industry-bar"><span>${n}</span><i><u style="width:${v}%"${i==1?' class="me"':''}></u></i><b>${v}%</b></div>`).join('')}<small>Source: <a href="${INDUSTRY.url}">${INDUSTRY.src}</a></small><p class="industry-note">${INDUSTRY.note}</p>`)}</div>`}
 
-function vTools(){const v=cur(),n=S.variants.length,f=ui.focus;
- $('menu-area').innerHTML=`<div class="menu-row"><label class="menu-select menu-group test-metric"><span class="menu-label">Test metric</span><select id="test-metric-select" data-p="goal">${opt(GOALS,S.goal)}</select></label>${f?`<button class="outlined-button" id="back-to-previews" data-a="unfocus">${ico('grid_view')}Back to previews</button><b>${CLIENTS[f.c].n} on ${DEV[f.w]}</b>`:`${seg('app',Object.entries(CLIENTS).map(([k,c])=>[k,c.n]),'Mail app')}${seg('dev',[['d','Desktop'],['m','Phone'],['all','Both']],'Device')}${n>2?seg('show',[['pair','A and '+L[pair()[1]]],['all','All versions']],'Versions'):''}`}
- ${seg('lens',[['design','Design'],['legal','Legal'],['a11y','Accessibility']],'View as')}<label class="menu-select menu-group language"><span class="menu-label">Language</span><select id="language-select">${LANGS.map(l=>`<option value="${l.k}"${l.k==ui.lang?' selected':''}>${l.n}</option>`).join('')}</select></label><div class="undo-redo" role="group" aria-label="History"><button id="undo-button" class="icon-button" data-a="undo" aria-label="Undo" ${past.length?'':'disabled'}>${ico('undo')}</button><button id="redo-button" class="icon-button" data-a="redo" aria-label="Redo" ${next.length?'':'disabled'}>${ico('redo')}</button></div></div>${vNote(v)}`;paintPeers()}
+function vTools(){const v=cur(),n=S.variants.length,f=ui.focus,
+ language=`<label class="menu-select menu-group language"><span class="menu-label">Language</span><select id="language-select">${LANGS.map(l=>`<option value="${l.k}"${l.k==ui.lang?' selected':''}>${l.n}</option>`).join('')}</select></label>`;
+ $('menu-area').innerHTML=`<div class="menu-row"><div class="title-row"><div class="lab-title">${LOGOMARK}<h1>Email experiment lab</h1></div></div><div class="group-menu">${f?`<button class="outlined-button" id="back-to-previews" data-a="unfocus">${ico('grid_view')}Back to previews</button><b>${CLIENTS[f.c].n} on ${DEV[f.w]}</b>${language}`:`${seg('app',Object.entries(CLIENTS).map(([k,c])=>[k,c.n]),'Preview')}<label class="menu-select menu-group device-switch"><span class="menu-label">Device</span><select id="device-select">${[['d','Desktop'],['m','Phone'],['all','Both']].map(([k,n])=>`<option value="${k}"${k==ui.dev?' selected':''}>${n}</option>`).join('')}</select></label>${language}${n>2?seg('show',[['pair','A and '+L[pair()[1]]],['all','All versions']],'Versions'):''}`}<label class="menu-select menu-group view-as-switch"><span class="menu-label">View as</span><select id="view-as-select">${[['design','Design'],['legal','Legal'],['a11y','Accessibility']].map(([k,n])=>`<option value="${k}"${k==ui.lens?' selected':''}>${n}</option>`).join('')}</select></label><label class="menu-select menu-group test-metric"><span class="menu-label">Test metric</span><select id="test-metric-select" data-p="goal">${opt(GOALS,S.goal)}</select></label><div class="undo-redo" role="group" aria-label="History"><button id="undo-button" class="icon-button" data-a="undo" aria-label="Undo" ${past.length?'':'disabled'}>${ico('undo')}</button><button id="redo-button" class="icon-button" data-a="redo" aria-label="Redo" ${next.length?'':'disabled'}>${ico('redo')}</button></div></div></div>${vNote(v)}`;paintPeers()}
 /* one line that says what the chosen view shows */
 function vNote(v){const l=LANGS.find(x=>x.k==ui.lang),t=[];
  if(ui.lens=='legal')t.push(`<b>${Math.round(share(v)*100)}% of ${L[ui.sel]} is promotion.</b> House rule: a third at most, and below the order. ${TEAM.priya.n} in Legal decides.`);
@@ -95,19 +109,21 @@ const IDEAS=[{n:'Answer the delivery question first',ks:['details','delivery','h
  {n:'Cover payment, returns and warranty',ks:['details','delivery','payment','care','help','app'],pre:PRE2,name:'All questions answered',ev:['s8','s1'],w:'Added delivery, payment, returns and warranty, and took the price out of the preview text. This changes several things, so test it as one new design.'}];
 function pAsk(){const full=S.variants.length>3,can=ui.sel>0,into=full?'change':can?ui.into:'new',b=AI.busy=='ask',d=AI.done,stuck=full&&!can,ideas=IDEAS.map((x,i)=>S.variants.some(v=>v.blocks.map(b=>b.k).join()==x.ks.join())?'':`<button type="button" class="outlined-button" id="suggestion-${i}" data-a="idea" data-i="${i}" ${b||full?'disabled':''}>${x.n}</button>`).join('');
  return`<form id="ask-form"><div class="ask-box"><textarea id="ask-input" rows="3" maxlength="600" aria-label="Describe a design to Claude" placeholder="${stuck?'Four versions is the limit. Pick B, C or D to change it':b?'Claude is designing…':into=='new'?`Describe a new version, starting from ${L[ui.sel]}`:`Describe a change to ${L[ui.sel]}`}" ${b||stuck?'disabled':''}>${esc(ui.draft)}</textarea><div class="row">${can&&!full?`<label class="menu-select"><span class="screen-reader-only">Apply to</span><select id="apply-to"><option value="new">New version</option><option value="change"${into=='change'?' selected':''}>Change ${L[ui.sel]}</option></select></label>`:'<span></span>'}<button class="primary-button icon-button" aria-label="Design it" ${b||stuck?'disabled':''}>${ico('send')}</button></div></div></form>
- ${err('ask')}${d&&S.variants.some(v=>v.id==d.id)?`<div class="claude-answer" role="status">${CL}<div><p>${esc(d.why)}</p>${why(d.ev)}${d.demo?'<div class="meta">Prepared example, because Claude is not connected here.</div>':''}</div><button class="icon-button" id="answer-dismiss" data-a="ansx" aria-label="Dismiss">${ico('close')}</button></div>`:''}
+ ${b?'<div id="loading-indicator" aria-hidden="true"></div>':''}${err('ask')}${d&&S.variants.some(v=>v.id==d.id)?`<div class="claude-answer" role="status">${CL}<div><p>${esc(d.why)}</p>${why(d.ev)}${d.demo?'<div class="meta">Prepared example, because Claude is not connected here.</div>':''}</div><button class="icon-button" id="answer-dismiss" data-a="ansx" aria-label="Dismiss">${ico('close')}</button></div>`:''}
  ${ideas?`<section class="panel-section"><div class="section-header"><h2>Suggestions</h2></div><div class="suggestions">${ideas}</div></section>`:''}`}
 
 /* right-hand panels */
 const RAIL=[['content','edit_note','Content'],['checks','fact_check','Checks'],['comments','comment','Comments'],['ask','smart_toy','Ask Claude']];
 const err=k=>AI.err&&AI.errK==k?`<p class="error-text" role="alert">${esc(AI.err)}</p>`:'';
-function vSide(){const v=cur(),bad=checks(v).filter(x=>!x.ok).length;
+let shown='';
+function vSide(){const v=cur(),was=shown,bad=checks(v).filter(x=>!x.ok).length;
  const held=$('side-menu').contains(document.activeElement)&&document.activeElement.id;
- $('side-menu').innerHTML=`<button id="side-menu-project" data-a="ctx" aria-haspopup="dialog"><span>${ico('description')}</span>Project</button>`+RAIL.map(([k,i,n])=>`<button id="side-menu-${k}" data-a="panel" data-x="${k}" aria-pressed="${ui.panel==k}"><span>${ico(i)}${k=='checks'?badge(bad,'open check'):k=='comments'?badge(openC(v)):k=='ask'&&ui.panel!=k&&AI.err&&AI.errK==k?badge(1,'problem'):''}</span>${k=='ask'&&AI.busy==k?'Designing…':n}</button>`).join('')+`<div id="user-avatar">${myFace()}</div>`;
+ $('side-menu').innerHTML=`<a id="andel-logo" href="#chat" aria-label="Andel. Back to the meeting chat" title="Back to the meeting chat">${LOGOMARK}</a><button id="side-menu-project" data-a="ctx" aria-haspopup="dialog"><span>${ico('description')}</span>Project</button>`+RAIL.map(([k,i,n])=>`<button id="side-menu-${k}" data-a="panel" data-x="${k}" aria-pressed="${ui.panel==k}"><span>${ico(i)}${k=='checks'?badge(bad,'open check'):k=='comments'?badge(openC(v)):k=='ask'&&ui.panel!=k&&AI.err&&AI.errK==k?badge(1,'problem'):''}</span>${k=='ask'&&AI.busy==k?'Designing…':n}</button>`).join('')+`<div id="side-menu-foot"><div id="people-here" role="group" aria-label="People here"></div><div id="user-avatar">${myFace()}</div></div>`;
  if(held)$(held)?.focus({preventScroll:true});
- document.body.dataset.panel=ui.panel;$('side-panel').className=ui.panel?({ask:'ask-claude'}[ui.panel]||ui.panel)+'-panel':'';$('side-panel').hidden=!ui.panel;if(!ui.panel){$('side-panel').innerHTML='';return}
+ document.body.dataset.panel=ui.panel;$('side-panel').className=ui.panel?({ask:'ask-claude'}[ui.panel]||ui.panel)+'-panel':'';$('side-panel').hidden=!ui.panel;shown=ui.panel;if(!ui.panel){$('side-panel').innerHTML='';paintPeers();return}
  $('side-panel').innerHTML=`<div class="side-panel-header"><h2>${ui.panel=='ask'?'Ask Claude':{content:'Content of ',checks:'Checks on ',comments:'Comments on '}[ui.panel]+L[ui.sel]}</h2><button class="icon-button" id="side-panel-close" data-a="panel" data-x="${ui.panel}" aria-label="Close panel">${ico('close')}</button></div>${{content:pContent,checks:pChecks,comments:pTalk,ask:pAsk}[ui.panel](v)}`;
- if(ui.panel=='comments')vTalk();paintPeers()}
+ if(ui.panel=='comments')vTalk();paintPeers();morph($('loading-indicator'));
+ if(!was)enter($('side-panel'),'translateX(48px)',SPRING.default);else if(was!=ui.panel)slide($('side-menu-'+was).firstElementChild,$('side-menu-'+ui.panel).firstElementChild)}
 function pContent(v){const p='@'+v.id,left=Object.keys(COPY).filter(k=>at(v,k)<0),busy=AI.busy=='fig';
  return`<div class="card">${fld('version-name-input','Version name',p+'/name',v.name,'maxlength="60"')+fld('subject-line-input','Subject line',p+'/subject',v.subject,'maxlength="150"',v.id+'/subject')+fld('preview-text-input','Preview text',p+'/pre',v.pre,'maxlength="200"',v.id+'/pre')+v.blocks.map((b,j)=>{const c=COPY[b.k],on=c&&ui.blk==b.k,q=p+'/'+b.k,n=BK[b.k].n;
  return`<div class="content-block${on?' on':''}"><div class="row"><button class="block-name" id="block-${b.k}" ${c?`data-a="blk" data-k="${b.k}" aria-expanded="${!!on}"`:'disabled style="opacity:1" title="Filled in from the order"'}>${n}${badge(openC(v,b.k))} <i data-on="${v.id}/${b.k}"></i></button><button class="block-action" id="move-up-${b.k}" data-a="mv" data-i="${j}" data-d="-1" aria-label="Move ${n} up" ${j?'':'disabled'}>${ico('keyboard_arrow_up')}</button><button class="block-action" id="move-down-${b.k}" data-a="mv" data-i="${j}" data-d="1" aria-label="Move ${n} down" ${j<v.blocks.length-1?'':'disabled'}>${ico('keyboard_arrow_down')}</button>${NEED.includes(b.k)?'<span class="block-action"></span>':`<button class="block-action" id="remove-block-${b.k}" data-a="rm" data-i="${j}" aria-label="Remove ${n}">${ico('close')}</button>`}</div>
@@ -145,6 +161,8 @@ addEventListener('input',e=>{const t=e.target,p=t.dataset?.p;if(t.id=='ask-input
  mark(p);o[k]='value'in t?t.value:t.textContent.replace(/\s+/g,' ').slice(0,MAX[k]);save();if(p!='hyp')for(const id in PAINT)if(id!='project-context-body'&&(!$(id).contains(t)||id=='side-panel'))paint(id)});
 addEventListener('change',e=>{const t=e.target,p=t.dataset.p;
  if(t.id=='comment-about')ui.about=t.value;
+ else if(t.id=='device-select'){ui.dev=t.value;render()}
+ else if(t.id=='view-as-select'){ui.lens=t.value;render()}
  else if(t.id=='language-select'){ui.lang=t.value;AI.err='';render()}
  else if(t.id=='apply-to'){ui.into=t.value;render()}
  else if(t.id=='add-block-select'){if(!t.value)return;mark();const v=cur();v.blocks.splice(BK[t.value].g?at(v,'help'):at(v,'details')+1,0,P(t.value));ui.blk=t.value;save();render()}
@@ -153,7 +171,9 @@ async function ai(k,f){if(AI.busy||!CX.sample)return;AI.busy=k;AI.err='';render(
 const pickFirst=()=>{const v=cur();if(!v.blocks.some(b=>b.k==ui.blk&&COPY[b.k]))ui.blk=promos(v)[0]?.k||'help'};
 /* a request becomes a new version, or changes the open one; undo takes it back */
 function put(nv,into,i,note){mark();if(into=='change'){const t=S.variants[i];Object.assign(t,{name:nv.name,subject:nv.subject||t.subject,pre:nv.pre||t.pre,blocks:nv.blocks});ui.sel=i}else{const b=S.variants[i];S.variants.push({...nv,subject:nv.subject||b.subject,pre:nv.pre||b.pre,id:uid(),fig:''});ui.sel=S.variants.length-1}
- ui.focus=null;ui.show='pair';ui.into='new';pickFirst();AI.done={...note,id:cur().id};save();render()}
+ ui.focus=null;ui.show='pair';ui.into='new';pickFirst();AI.done={...note,id:cur().id};save();render();
+ /* the hero moment: a new design springs onto the canvas */
+ enter(document.querySelector('.proposed-email'),'translateY(72px) scale(.92)',SPRING.slow)}
 function design(q,into){const i=ui.sel,id=cur().id;AI.done=null;ai('ask',async()=>{const r=await askDesign(q,cur()),x=r?.variant;if(!Array.isArray(x?.order))throw{code:'invalid_json'};
  const at=S.variants.findIndex(v=>v.id==id);if(at<0||into=='new'&&S.variants.length>3)throw{code:'invalid_json'};ui.draft='';AI.busy='';put(fromAI(x,S.variants.length),into,at,{why:str(r.why,'Here is the new version.'),ev:r.evidence})})}
 const ACT={
@@ -162,7 +182,7 @@ const ACT={
  edit(d){ui.lens='design';ui.lang='en';ACT.open(d)}, // wording can only be edited in English, in the design view
  unfocus(){ui.focus=null;render();$('email-area').scrollTop=0},
  blk(d){ui.blk=ui.blk==d.k?null:d.k;if(ui.blk)ui.about=ui.blk;render()},
- ui(d){ui[d.k]=d.x;render();$(d.k+'-'+d.x)?.focus({preventScroll:true})},
+ ui(d){const was=ui[d.k];ui[d.k]=d.x;render();slide($(d.k+'-'+was),$(d.k+'-'+d.x));$(d.k+'-'+d.x)?.focus({preventScroll:true})},
  panel(d){ui.panel=ui.panel==d.x?'':d.x;render();if(!ui.panel)$('side-menu-'+d.x).focus();else{$('side-panel').scrollTop=0;if(d.x=='ask'&&innerWidth>820)$('ask-input').focus()}},
  ctx(){if(!$('project-context').open){$('project-context').showModal();$('project-context').scrollTop=0}},
  ctxx(){$('project-context').close()},
@@ -206,6 +226,5 @@ $('project-context').addEventListener('close',e=>{const f=document.activeElement
 const fit=new ResizeObserver(()=>{const w=$('email-area').clientWidth;if(w&&w!=stageW&&!typing($('email-area')))vStage()});fit.observe($('email-area'));
 /* a hairline under the menu row once emails slide beneath it */
 $('email-area').addEventListener('scroll',e=>$('menu-area').classList.toggle('scrolled',e.target.scrollTop>4),{passive:true});
-for(const[i,n]of[['back-to-chat','arrow_back'],['project-context-close','close']])$(i).innerHTML=ico(n);
-$('andel-logo').innerHTML=LOGO;
+for(const[i,n]of[['project-context-close','close']])$(i).innerHTML=ico(n);
 $('workspace').inert=true;hist();route();connect();
