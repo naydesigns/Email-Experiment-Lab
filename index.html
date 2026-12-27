@@ -5,14 +5,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@500&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=ac5292ea">
 <link rel="icon" href="andel-logo/olive/andel-icon-small.svg" type="image/svg+xml">
+<!-- ?v= changes with every release, so a browser never mixes old and new files -->
 <!-- deferred: they download together and still run in this order -->
-<script defer src="icons.js"></script>
-<script defer src="i18n.js"></script>
-<script defer src="model.js"></script>
-<script defer src="sync.js"></script>
-<script defer src="app.js"></script>
+<script defer src="icons.js?v=ac5292ea"></script>
+<script defer src="i18n.js?v=ac5292ea"></script>
+<script defer src="model.js?v=ac5292ea"></script>
+<script defer src="sync.js?v=ac5292ea"></script>
+<script defer src="app.js?v=ac5292ea"></script>
 </head><body>
 <!-- Names to use in prompts. Screens: teams-chat, app-shell. In the app shell: canvas (menu-row and email-area; menu-row has title-row, with lab-title, undo-redo and test-metric, and group-menu under it), side-panel, side-menu (andel-logo at the top, user-avatar at the foot), project-context (the modal that Project in the side menu opens). -->
 <div id="teams-chat"></div>
