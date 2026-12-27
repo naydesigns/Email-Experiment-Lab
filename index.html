@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Email experiment lab</title>
+<meta name="claude:search" content="Clickable prototype of a web tool for product designers who prepare transactional email experiments. It opens in a team chat after a kickoff meeting, where Claude suggests opening the lab. A Project context window in the lab holds the goal, priorities, owners, past tests and industry figures from the meeting. The canvas opens with the current order confirmation beside one proposed design in Gmail, can switch to Apple Mail, Outlook or phone, and turns written requests into variants. Includes live copy editing, comments, translations, and legal and accessibility views.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"><link rel="stylesheet" href="app.css"></head><body>
+<div id="chat"></div>
+<div id="lab" hidden>
+ <header><a class="ib" href="#chat" aria-label="Back to the meeting chat" id="back"></a>
+  <div class="ttl"><h1>Email experiment lab</h1><small id="state" class="vh" role="status">Connecting…</small></div>
+  <div class="act"><button id="ctxo" class="go" data-a="ctx" aria-haspopup="dialog" aria-label="Project context" disabled></button><div id="faces" aria-label="People here"></div><button id="undo" class="ib" data-a="undo" aria-label="Undo"></button><button id="redo" class="ib" data-a="redo" aria-label="Redo"></button></div></header>
+ <main id="work"><section id="mid" aria-label="Canvas"><div id="tools"></div><div id="stage"></div><div id="ask"></div></section>
+  <aside id="side" aria-label="Panel"></aside><nav id="rail" aria-label="Panels"></nav></main>
+ <dialog id="ctx" aria-labelledby="ctxh"><div class="chead"><div><h1 id="ctxh">Project context</h1><small id="ctxs"></small></div><button class="ib" id="ctxx" data-a="ctxx" aria-label="Close"></button></div><div id="brief"></div></dialog>
+</div>
+<script src="icons.js"></script><script src="i18n.js"></script><script src="model.js"></script><script src="sync.js"></script><script src="app.js"></script>
+</body></html>
