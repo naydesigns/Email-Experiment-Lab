@@ -2,15 +2,28 @@
 <html lang="en"><head><meta charset="utf-8"><title>Email experiment lab</title>
 <meta name="claude:search" content="Clickable prototype of a web tool, in the brand of the furniture company Andel, for product designers who prepare transactional email experiments. It opens in a team chat after a kickoff meeting, where Claude suggests opening the lab. A Project context window in the lab holds the goal, priorities, owners, past tests and industry figures from the meeting. The canvas opens with the current order confirmation beside one proposed design in Gmail, can switch to Apple Mail, Outlook or phone, and turns written requests into variants. Includes live copy editing, comments, translations, and legal and accessibility views.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500&family=Roboto:wght@400;500;700&display=swap"><link rel="icon" href="andel-logo/andel-icon-small.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css"></head><body>
-<div id="chat"></div>
-<div id="lab" hidden>
- <header><a class="ib" href="#chat" aria-label="Back to the meeting chat" id="back"></a><span id="brand"></span>
-  <div class="ttl"><h1>Email experiment lab</h1><small id="state" class="vh" role="status">Connecting…</small></div>
-  <div class="act"><button id="ctxo" class="go" data-a="ctx" aria-haspopup="dialog" aria-label="Project context" disabled></button><div id="faces" aria-label="People here"></div><button id="undo" class="ib" data-a="undo" aria-label="Undo"></button><button id="redo" class="ib" data-a="redo" aria-label="Redo"></button></div></header>
- <main id="work"><section id="mid" aria-label="Canvas"><div id="tools"></div><div id="stage"></div><div id="ask"></div></section>
-  <aside id="side" aria-label="Panel"></aside><nav id="rail" aria-label="Panels"></nav></main>
- <dialog id="ctx" aria-labelledby="ctxh"><div class="chead"><div><h1 id="ctxh">Project context</h1><small id="ctxs"></small></div><button class="ib" id="ctxx" data-a="ctxx" aria-label="Close"></button></div><div id="brief"></div></dialog>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="andel-logo/olive/andel-icon-small.svg" type="image/svg+xml">
+<!-- deferred: they download together and still run in this order -->
+<script defer src="icons.js"></script>
+<script defer src="i18n.js"></script>
+<script defer src="model.js"></script>
+<script defer src="sync.js"></script>
+<script defer src="app.js"></script>
+</head><body>
+<!-- Names to use in prompts. Screens: teams-chat, app-shell. In the app shell: top-bar, canvas (menu-row and email-area), side-panel, side-menu, project-context (the modal that Project in the side menu opens). -->
+<div id="teams-chat"></div>
+<div id="app-shell" hidden>
+ <header id="top-bar"><a class="icon-button" href="#chat" aria-label="Back to the meeting chat" id="back-to-chat"></a><span id="andel-logo"></span>
+  <div class="app-title"><h1>Email experiment lab</h1><small id="save-status" class="screen-reader-only" role="status">Connecting…</small></div>
+  <div class="top-bar-actions"><div id="people-here" role="group" aria-label="People here"></div></div></header>
+ <div id="workspace">
+  <main id="canvas" aria-label="Canvas"><div id="menu-area"></div><h2 class="screen-reader-only">Email versions</h2><div id="email-area"></div></main>
+  <aside id="side-panel" aria-label="Panel"></aside><nav id="side-menu" aria-label="Panels"></nav>
+ </div>
+ <dialog id="project-context" aria-labelledby="project-context-title"><div class="project-context-header"><div><h1 id="project-context-title">Project context</h1><small id="project-context-source"></small></div><button class="icon-button" id="project-context-close" data-a="ctxx" aria-label="Close"></button></div><div id="project-context-body"></div></dialog>
 </div>
-<script src="icons.js"></script><script src="i18n.js"></script><script src="model.js"></script><script src="sync.js"></script><script src="app.js"></script>
 </body></html>

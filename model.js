@@ -24,6 +24,8 @@ const START=()=>({name:'Order confirmation, app and delivery',type:'confirm',goa
  variants:[V('oc-a','Current email',['details','help','app']),V('oc-b','Delivery plan',['details','delivery','help','app'])]});
 
 /* ---------- carried over from the kickoff (invented people and meeting) ---------- */
+// when the current email was produced, shown beside its title in the lab
+const PRODUCED={iso:'2026-10-06T09:30',t:'Oct 6, 2026, 9:30 AM'};
 const MEET={t:'Order confirmation kickoff',when:'Today, 10:00 to 10:45'};
 const TEAM={priya:{n:'Priya Nair',r:'Legal',d:'Consent and pay-later terms'},marcus:{n:'Marcus Bell',r:'Engineering',d:'Template limits'},lena:{n:'Lena Ortiz',r:'Data analytics',d:'Test design'},
  tom:{n:'Tom Adeyemi',r:'Content design',d:'Copy and translations'},grace:{n:'Grace Kim',r:'Product',d:'Goal and final approval'}};
@@ -45,7 +47,7 @@ function changes(v){const a=S.variants[0],out=[];if(v===a)return out;
  return out}
 const share=v=>{const w=b=>BK[b.k].w*(b.style=='link'?.6:1),pr=promos(v);return pr.reduce((s,b)=>s+w(b),0)/(1.2+v.blocks.reduce((s,b)=>s+w(b),0))};
 // colours the email uses, text on ground, so contrast is measured and not assumed
-const MAILC={ink:'#1c1714',dim:'#57473a',brand:'#b5472b',paper:'#ffffff',tint:'#f7efe3',head:'#1c1714',cream:'#f6f1e7'};
+const MAILC={ink:'#1c1d14',dim:'#4f5040',brand:'#b5472b',paper:'#ffffff',tint:'#f4f1e4',head:'#1c1d14',cream:'#f6f3e4'};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]},ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
 const lowest=()=>Math.min(ratio(MAILC.ink,MAILC.tint),ratio(MAILC.dim,MAILC.paper),ratio(MAILC.paper,MAILC.brand),ratio(MAILC.brand,MAILC.tint),ratio(MAILC.cream,MAILC.head));
 const vague=s=>/^(click|tap|press)?\s*(here|more|learn more|read more|see more|go|link)[.!]?$/i.test(s.trim());

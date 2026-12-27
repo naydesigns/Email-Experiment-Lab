@@ -7,7 +7,7 @@ const use=async n=>{try{return window.claude?.use?await window.claude.use(n):nul
 const lget=k=>{try{return localStorage.getItem(k)}catch{return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const stateText=()=>CX.mode=='wait'?'Connecting…':CX.mode=='solo'?'Saved in this browser only':!CX.canWrite?'View only':'Saved for the team';
 // the top bar shows only the title; the save state is read out, and appears on screen only when something needs attention
-function setNote(t){note=t;$('state').textContent=t||stateText();$('state').classList.toggle('vh',!(t&&t!='Saving…'||CX.mode=='team'&&!CX.canWrite))}
+function setNote(t){note=t;$('save-status').textContent=t||stateText();$('save-status').classList.toggle('screen-reader-only',!(t&&t!='Saving…'||CX.mode=='team'&&!CX.canWrite))}
 
 async function connect(){
  if(!window.claude?.use){solo();return}
@@ -26,7 +26,7 @@ async function connect(){
 }
 /* the lab always opens on a comparison: if only the current email was saved, add the proposed design back */
 function withProposal(){if(S.variants.length>1)return;S.variants.push(START().variants[1]);save()}
-function unlock(){$('work').inert=false;$('ctxo').disabled=false;setNote('')}
+function unlock(){$('workspace').inert=false;setNote('')}
 function solo(){CX.mode='solo';try{const s=JSON.parse(lget('email-lab-v3'));if(s)S=clean(s)}catch{}withProposal();unlock();render()}
 
 /* bring in what teammates changed, keeping what this person has not sent yet */
@@ -59,11 +59,13 @@ const signsOf=v=>Object.entries(SIGNS).map(([by,m])=>({by,...m?.[v.id]})).filter
 /* names are looked up at render time and never stored */
 async function learn(ids){if(!CX.user)return;ids=[...new Set(ids.filter(Boolean))].filter(i=>!PEOPLE[i]);if(!ids.length)return;try{Object.assign(PEOPLE,await CX.user.profiles(ids));soft();paintPeers()}catch{}}
 const who=id=>id&&id==CX.me?.id||id=='you'||!id&&CX.mode=='solo'?'You':PEOPLE[id]?.name||'Someone';
-const face=(id,t='')=>{const p=PEOPLE[id]||(id==CX.me?.id?CX.me:null),n=(p?.name||'Someone')+t;return p?.avatarUrl?`<img class="face" src="${esc(p.avatarUrl)}" alt="${esc(n)}" title="${esc(n)}" style="border-color:${esc(p.color||'')}">`:`<span class="face" role="img" aria-label="${esc(n)}" title="${esc(n)}">${esc((p?.name||'?')[0])}</span>`};
+const face=(id,t='')=>{const p=PEOPLE[id]||(id==CX.me?.id?CX.me:null),n=(p?.name||'Someone')+t;return p?.avatarUrl?`<img class="person-picture" src="${esc(p.avatarUrl)}" alt="${esc(n)}" title="${esc(n)}" style="border-color:${esc(p.color||'')}">`:`<span class="person-picture" role="img" aria-label="${esc(n)}" title="${esc(n)}">${esc((p?.name||'?')[0])}</span>`};
+/* the person using the lab: their own picture when signed in, otherwise Joe, the designer in the meeting chat */
+const myFace=()=>CX.me?.id?face(CX.me.id,' (you)'):'<span class="person-picture" role="img" aria-label="Joe (you)" title="Joe (you)">J</span>';
 let mySpot='';
 function here(){if(!CX.room)return;const a=document.activeElement?.dataset?.p||'',m=a[0]=='@'?a.slice(1).split('/'):[],v=S.variants[ui.sel]?.id||'',f=m[0]==v?m[1]:'',s=v+','+f;if(s==mySpot)return;mySpot=s;CX.room.presence({v,f}).catch(()=>{})}
 function paintPeers(){const all=PEERS.filter(p=>p.by),seen={};
- $('faces').innerHTML=all.filter(p=>!seen[p.by]&&(seen[p.by]=1)).slice(0,5).map(p=>face(p.by,p.isMe?' (you)':'')).join('');
+ $('people-here').innerHTML=all.filter(p=>!p.isMe&&p.by!=CX.me?.id&&!seen[p.by]&&(seen[p.by]=1)).slice(0,5).map(p=>face(p.by)).join('');
  document.querySelectorAll('[data-on]').forEach(e=>{const[v,k]=e.dataset.on.split('/');e.innerHTML=all.filter(p=>!p.isMe&&p.presence?.v==v&&(!k||p.presence.f==k)).slice(0,3).map(p=>face(p.by,k?' is editing this':' is here')).join('')})}
 
 /* Figma, through the viewer's own connector */
